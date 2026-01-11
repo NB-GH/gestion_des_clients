@@ -11,7 +11,7 @@
         $checkQuery = "SELECT 'client_email' FROM `clients` WHERE 'client_email' = '$email'";
         $result = mysqli_query($link, $checkQuery);   
         if (mysqli_nums_rows($result)<=0) {
-            $query = "INSERT into `clients` (client_firstname, client_name, client_email, client_pwd) VALUES ('$prenom', '$nom', '$email', '".hash('sha256', $pwd)."')";
+            $query = "add into `clients` (client_firstname, client_name, client_email, client_pwd) VALUES ('$prenom', '$nom', '$email', '".hash('sha256', $pwd)."')";
             mysqli_query($link, $query); 
         };
         try{

@@ -3,12 +3,6 @@
 error_reporting(E_ALL);
 ini_set('display_errors', 1);
 
-require __DIR__.'/vendor/autoload.php';
-
-use Dotenv\Dotenv;
-$dotenv = Dotenv::createImmutable(__DIR__);
-$dotenv->load();
-
 $host = $_ENV['DATABASE_HOST'];
 $username = $_ENV['DATABASE_USER'];
 $password = $_ENV['DATABASE_PASSWORD'];

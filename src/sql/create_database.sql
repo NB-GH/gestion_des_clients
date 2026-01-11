@@ -1,9 +1,6 @@
-CREATE DATABASE IF NOT EXISTS `gestion_des_clients`
 CREATE TABLE IF NOT EXISTS `utilisateurs`(
-    `utilisateur_id`=
-    `utilisateur_pwd`=
-    `utilisateur_name`=
-    `conseiller`=
-    `fichiers`=
+    `utilisateur_id` INT(128),
+    `utilisateur_pwd` VARCHAR(256),
+    `utilisateur_name`VARCHAR(256)
 )
 

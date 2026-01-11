@@ -1,23 +1,39 @@
 <?php
 header("Access-Control-Allow-Origin: *");
 header("Access-Control-Allow-Headers: Content-Type, Authorization");
-header("Access-Control-Allow-Method: POST, OPTIONS");
+header("Access-Control-Allow-Method: GET, OPTIONS");
 header("Content-Type: application/json");
 
-include "database.php";
-require __DIR__.'/vendor/autoload.php';
+require_once __DIR__ . '/vendor/autoload.php';
+
+require_once __DIR__ . '/vendor/autoload.php';
+
 use Dotenv\Dotenv;
+use Firebase\JWT\JWT;
+//use Firebase\JWT\Key;
+
 $dotenv = Dotenv::createImmutable(__DIR__);
 $dotenv->load();
 
+include __DIR__.'/database.php';
 
-use Firebase\JWT\JWT;
-use Firebase\JWT\Key;
+if (!class_exists(\Dotenv\Dotenv::class)) {
+    echo json_encode(['status'=>"error", 'message'=>"Dotenv class not loaded"]);
+    exit;
+}
+if (!class_exists(\Firebase\JWT\JWT::class)) {
+    echo json_encode(["status"=>"error", "message"=>"JWT\JWT class not loaded"]);
+    exit;
+}
+if (!class_exists(\Firebase\JWT\Key::class)) {
+    echo json_encode(["status"=>"error", "message"=>"JWT\Key class not loaded"]);
+    exit;
+}
 
-if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
+if ($_SERVER['REQUEST_METHOD']==='OPTIONS'){
     http_response_code(200);
     exit;
-};
+}
 $input = file_get_contents("php://input");
 $data = json_decode($input, true);
 if (
@@ -27,50 +43,49 @@ if (
     echo json_encode(["status"=>"error", "message"=>"Missing credentials"]);
     exit;
 }
-$email = mysqli_real_escape_string($conn, $data['email']);
-$pwd = $data['pwd'];
-$result = mysqli_query($conn, "SELECT * FROM clients WHERE client_email='$email' UNION SELECT * FROM conseillers WHERE conseiller_email='$email' LIMIT 1");
-if (mysqli_num_rows($result) === 0) {
-    echo json_encode(["status"=>"error", "message"=>"Invalid email"]);
-    exit;
-}
-$receivedAccount = mysqli_fetch_assoc($result);
-if ($receivedAccount === ['client_id', 'client_firstname', 'client_name', 'client_email', 'client_pwd']) {
-    $user = [
-        'id'=>`$receivedAccount.client_id`,
-        'firstname'=>`$receivedAccount.client_firstname`,
-        'name'=>`$receivedAccount.client_name`,
-        'email'=>`$receivedAccount.client_email`,
-        'pwd'=>`$receivedAccount.client_pwd`
-    ];
-} elseif ($receivedAccount === ['conseiller_id', 'conseiller_firstname', 'conseiller_name', 'conseiller_email', 'conseiller_pwd']) {
-    $user = [
-        'id'=>`$receivedAccount.conseiller_id`,
-        'firstname'=>`$receivedAccount.conseiller_firstname`,
-        'name'=>`$receivedAccount.conseiller_name`,
-        'email'=>`$receivedAccount.conseiller_email`,
-        'pwd'=>`$receivedAccount.conseiller_pwd`
-    ];
+// $email = mysqli_real_escape_string($conn, $data['email']);
+// $pwd = $data['pwd'];
+
+
+$stmt = mysqli_prepare($conn, "SELECT * FROM clients WHERE client_email = ? LIMIT 1");
+mysqli_stmt_bind_param($stmt, "i", $data['email']);
+mysqli_stmt_execute($stmt);
+$resultClient = mysqli_stmt_get_result($stmt);
+mysqli_stmt_close($stmt);
+if (mysqli_num_rows($resultClient)>0) {
+    $user = mysqli_fetch_assoc($resultClient);
+    if (!password_verify($data['pwd'], $user['client_pwd'])) {
+        echo json_encode(["status"=>"error", "message"=>"Invalid password"]);
+        exit;
+    };
+    unset($user['client_pwd']);
+} else {
+    $stmt = mysqli_prepare($conn, "SELECT * FROM conseillers WHERE conseiller_email = ? LIMIT 1");
+    mysqli_stmt_bind_param($stmt, "i", $data['email']);
+    mysqli_stmt_execute($stmt);
+    $resultConseiller = mysqli_stmt_get_result($stmt);
+    mysqli_stmt_close($stmt);
+    if (mysqli_num_rows($resultConseiller)>0) {
+        $user = mysqli_fetch_assoc($resultConseiller);
+        if (!password_verify($data['pwd'], $user['conseiller_pwd'])) {
+            echo json_encode(["status"=>"error", "message"=>"Invalid password"]);
+            exit;
+        };
+        unset($user['conseiller_pwd']);
+    } else {
+        echo json_encode(["status"=>"error", "message"=>"Invalid email"]);
+        exit;
+    };
 };
-echo ($user);
-if ( !password_verify($pwd, $user['pwd'])) {
-    echo json_encode(["status"=>"error", "message"=>"Invalid password"]);
-    exit;
-}
 
 $payload = [
     "iss" => "http://localhost",
     "aud" => "http://localhost",
     "iat" => time(),
     "exp" => time() + (60*60),
-    "user" => [
-        "id" => isset($user['id']),
-        "firstname" => isset($user['firstname']),
-        "name" => isset($user['name']),
-        "email" => isset($user['email'])
-    ]
+    "user" => $user
 ];
 $secret_key = $_ENV['SECRET_KEY'];
 $jwt = JWT::encode($payload, $secret_key, 'HS256');
-echo json_encode(["status"=>"success", "message"=>"Login successful", "token"=>$jwt]);
+    echo json_encode(["status"=>"success", "message"=>"Login successful", "token"=>$jwt]);
 ?>

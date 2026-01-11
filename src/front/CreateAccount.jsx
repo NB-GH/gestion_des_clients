@@ -30,7 +30,7 @@ export default function CreateAccount() {
             console.log(apiPath);
             console.log(import.meta.env)
             const response = await fetch(
-                `${apiPath}/account_action.php`,{
+                `${apiPath}/create_account_action.php`,{
                     method: 'POST',
                     headers: {"Content-Type": "application/json"},
                     body: JSON.stringify({firstname, name, email, pwd}),
@@ -49,7 +49,7 @@ export default function CreateAccount() {
                     email: "",
                     pwd: ""
                 });
-                setTimeout(() => {navigate("/create_account");
+                setTimeout(() => {navigate("/login");
                 }, 2000);
             }else{
                 setErrorMessage(data.message || "Created account failed !");

@@ -5,7 +5,8 @@
         <title>Votre tableau de bord - Talyscom</title>
         <link rel="stylesheet" href="/gestion_des_clients/dist/assets/index-DjHAjNc1.css">
         <script src='https://cdn.jsdelivr.net/npm/fullcalendar@6.1.19/index.global.min.js'></script>
-		<script defer type="module" src="/gestion_des_clients/dist/assets/index-BlwVLkZQ.js"></script>
+        <script type="module" crossorigin src="./dist/assets/index-D78m7Cx_.js"></script>
+        <link rel="stylesheet" crossorigin href="./dist/assets/index-DjHAjNc1.css">
     </head>
     <body>
         <header>
