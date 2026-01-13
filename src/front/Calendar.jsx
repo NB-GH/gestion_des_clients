@@ -2,11 +2,12 @@ import { useState, useRef, useEffect } from 'react'
 import { useNavigate } from 'react-router'
 import FullCalendar from '@fullcalendar/react'
 import timeGridPlugin from '@fullcalendar/timegrid'
-import dayGridPlugin from '@fullcalendar/daygrid' 
-import listPlugin from '@fullcalendar/list' 
+import dayGridPlugin from '@fullcalendar/daygrid'
+import listPlugin from '@fullcalendar/list'
 import interactionPlugin from '@fullcalendar/interaction'
 import { Navigate } from 'react-router'
 import Logout from './Logout'
+import ConfirmModal from './ConfirmModal'
 //import { sliceEvents } from '@fullcalendar/core'
 
 //Ces infos seront complétés par une API depuis dashboard du conseiller
@@ -41,6 +42,11 @@ const [evenements, setEvenements] = useState({
   const [errorMessage, setErrorMessage] = useState("");
   const [successMessage, setSuccessMessage] = useState("");
   const [selectedEvent, setSelectedEvent] = useState(null);
+
+  const [modalOpen, setModalOpen] = useState(false);
+  const [modalMessage, setModalMessage] = useState("");
+  const [modalAction, setModalAction] = useState(null);
+  const [pendingEventId, setPendingEventId] = useState(null);
 
   useEffect(() => {
     async function loadRdv () {
@@ -102,13 +108,30 @@ const [evenements, setEvenements] = useState({
     };
   };
 
-  async function handleEventClick (info) {
+  function handleEventClick(info) {
     const event = info.event;
-    const confirmDelete = window.confirm(`Rendez-vous le ${formatDateFR(event.start)} et jusqu'à ${formatDateFR(event.end)}\n\n Êtes vous sûr de vouloir supprimer ce rendez-vous ?\n (cette action est irréversible)`);
-    if (confirmDelete) {
-      deleteRdv(event.id);
-    };
-  };
+    setModalMessage(
+      `Rendez-vous le ${formatDateFR(event.start)} et jusqu'à ${formatDateFR(event.end)}\n\nÊtes vous sûr de vouloir supprimer ce rendez-vous ?\n(cette action est irréversible)`
+    );
+    setPendingEventId(event.id);
+    setModalAction('delete');
+    setModalOpen(true);
+  }
+
+  function handleModalConfirm() {
+    if (modalAction === 'delete' && pendingEventId) {
+      deleteRdv(pendingEventId);
+    }
+    setModalOpen(false);
+    setPendingEventId(null);
+    setModalAction(null);
+  }
+
+  function handleModalCancel() {
+    setModalOpen(false);
+    setPendingEventId(null);
+    setModalAction(null);
+  }
 
   async function handleEventDrop (info) {
     const newEvent = info.event;
@@ -219,6 +242,12 @@ const [evenements, setEvenements] = useState({
   // let isSelected = false;
   return (
     <>
+      <ConfirmModal
+        isOpen={modalOpen}
+        message={modalMessage}
+        onConfirm={handleModalConfirm}
+        onCancel={handleModalCancel}
+      />
       <FullCalendar
         defaultTimedEventDuration={'00:30'}
         //type de plugins
