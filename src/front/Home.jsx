@@ -15,7 +15,7 @@ export default function Home() {
                     <h1>Rejoignez nous</h1>
                     <div>
                         Connectez vous à votre compte <br />
-                        Ou créez votre compte si vous n'en avez pas.
+                        Ou créez votre compte si vous n&apos;en avez pas.
                     </div>
                     <section>
                         <button onClick={()=> navigate("/login", {replace: true})} id="btn-con">Connectez vous</button>

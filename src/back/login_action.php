@@ -1,7 +1,7 @@
 <?php
 header("Access-Control-Allow-Origin: *");
 header("Access-Control-Allow-Headers: Content-Type, Authorization");
-header("Access-Control-Allow-Method: GET, OPTIONS");
+header("Access-Control-Allow-Methods: GET, OPTIONS");
 header("Content-Type: application/json");
 
 require_once __DIR__ . '/vendor/autoload.php';
@@ -10,7 +10,6 @@ require_once __DIR__ . '/vendor/autoload.php';
 
 use Dotenv\Dotenv;
 use Firebase\JWT\JWT;
-//use Firebase\JWT\Key;
 
 $dotenv = Dotenv::createImmutable(__DIR__);
 $dotenv->load();
@@ -42,36 +41,33 @@ if (
 ){
     echo json_encode(["status"=>"error", "message"=>"Missing credentials"]);
     exit;
-}
-// $email = mysqli_real_escape_string($conn, $data['email']);
-// $pwd = $data['pwd'];
+};
 
-
-$stmt = mysqli_prepare($conn, "SELECT * FROM clients WHERE client_email = ? LIMIT 1");
-mysqli_stmt_bind_param($stmt, "i", $data['email']);
+$stmt = mysqli_prepare($conn, "SELECT conseiller_id, conseiller_firstname, conseiller_pwd FROM conseillers WHERE conseiller_email = ? LIMIT 1");
+mysqli_stmt_bind_param($stmt, "s", $data['email']);
 mysqli_stmt_execute($stmt);
-$resultClient = mysqli_stmt_get_result($stmt);
+$resultConseiller = mysqli_stmt_get_result($stmt);
 mysqli_stmt_close($stmt);
-if (mysqli_num_rows($resultClient)>0) {
-    $user = mysqli_fetch_assoc($resultClient);
-    if (!password_verify($data['pwd'], $user['client_pwd'])) {
+if (mysqli_num_rows($resultConseiller)>0) {
+    $user = mysqli_fetch_assoc($resultConseiller);
+    if (!password_verify($data['pwd'], $user['conseiller_pwd'])) {
         echo json_encode(["status"=>"error", "message"=>"Invalid password"]);
         exit;
     };
-    unset($user['client_pwd']);
+    unset($user['conseiller_pwd']);
 } else {
-    $stmt = mysqli_prepare($conn, "SELECT * FROM conseillers WHERE conseiller_email = ? LIMIT 1");
-    mysqli_stmt_bind_param($stmt, "i", $data['email']);
+    $stmt = mysqli_prepare($conn, "SELECT cl.client_id, cl.client_firstname, cl.client_pwd, co.conseiller_firstname, co.conseiller_name FROM clients cl INNER JOIN conseillers co ON cl.conseiller_id = co.conseiller_id WHERE cl.client_email = ? LIMIT 1");
+    mysqli_stmt_bind_param($stmt, "s", $data['email']);
     mysqli_stmt_execute($stmt);
-    $resultConseiller = mysqli_stmt_get_result($stmt);
+    $resultClient = mysqli_stmt_get_result($stmt);
     mysqli_stmt_close($stmt);
-    if (mysqli_num_rows($resultConseiller)>0) {
-        $user = mysqli_fetch_assoc($resultConseiller);
-        if (!password_verify($data['pwd'], $user['conseiller_pwd'])) {
+    if (mysqli_num_rows($resultClient)>0) {
+        $user = mysqli_fetch_assoc($resultClient);
+        if (!password_verify($data['pwd'], $user['client_pwd'])) {
             echo json_encode(["status"=>"error", "message"=>"Invalid password"]);
             exit;
         };
-        unset($user['conseiller_pwd']);
+        unset($user['client_pwd']);
     } else {
         echo json_encode(["status"=>"error", "message"=>"Invalid email"]);
         exit;

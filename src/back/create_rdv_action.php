@@ -1,7 +1,7 @@
 <?php
 header("Access-Control-Allow-Origin: *");
 header("Access-Control-Allow-Headers: Content-Type, Authorization");
-header("Access-Control-Allow-Method: POST, OPTIONS");
+header("Access-Control-Allow-Methods: POST, OPTIONS");
 header("Content-Type: application/json");
 
 require_once __DIR__ . '/vendor/autoload.php';
@@ -59,16 +59,29 @@ try {
     exit;
 }
 $clientId = $decoded->user->client_id;
+$conseillerFirstname = $decoded->user->conseiller_firstname;
+$conseillerName = $decoded->user->conseiller_name;
+
+$stmt = mysqli_prepare($conn, "SELECT conseillerId FROM conseillers WHERE conseiller_firstname = ? AND conseiller_name = ?");
+mysqli_stmt_bind_param($stmt, "ss", $conseillerFirstname, $conseillerName);
+mysqli_stmt_execute($stmt);
+mysqli_stmt_bind_result($stmt, $conseillerId);
+mysqli_stmt_fetch($stmt);
+mysqli_stmt_close($stmt);
+if (!$conseillerId) {
+    echo json_encode(["status"=>"error", "message"=>"Invalid conseiller firstname or name!"]);
+    exit;
+};
 
 $startTimestamp = strtotime($data['start']);
 $endTimestamp = strtotime($data['end']);
-$stmt = mysqli_prepare($conn, "INSERT INTO rdvs (start, end, client_id) VALUES (FROM_UNIXTIME(?), FROM_UNIXTIME(?), ?)");
-mysqli_stmt_bind_param($stmt, "iii", $startTimestamp, $endTimestamp, $clientId);
+$stmt = mysqli_prepare($conn, "INSERT INTO rdvs (start, end, client_id, conseiller_id) VALUES (FROM_UNIXTIME(?), FROM_UNIXTIME(?),?,?)");
+mysqli_stmt_bind_param($stmt, "iiii", $startTimestamp, $endTimestamp, $clientId, $conseillerId);
 $addRdv = mysqli_stmt_execute($stmt);
 mysqli_stmt_close($stmt);
 if ($addRdv) {
     echo json_encode(["status"=>"success", "message"=>"Created the RDV successful"]);
 } else {
-    echo json_encode(["status"=>"error", "message"=>$conn['error']]);
+    echo json_encode(["status"=>"error", "message"=>mysqli_error($conn)]);
 };
 ?>

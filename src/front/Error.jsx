@@ -15,7 +15,7 @@ export default function Error() {
                 <div>
                     <h2>Not Found - Error 404</h2>
                     La page que vous rechercher ne semble pas exister. <br/>
-                    Revenez à la <strong><Link to="/home" style={{color: "rgb(0, 0, 80)"}}>page d'accueil</Link></strong>
+                    Revenez à la <strong><Link to="/home" style={{color: "rgb(0, 0, 80)"}}>page d&apos;accueil</Link></strong>
                 </div>
             </main>
             <Footer />

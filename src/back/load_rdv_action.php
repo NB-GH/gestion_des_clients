@@ -1,7 +1,7 @@
 <?php
 header("Access-Control-Allow-Origin: *");
 header("Access-Control-Allow-Headers: Content-Type, Authorization");
-header("Access-Control-Allow-Method: GET, OPTIONS");
+header("Access-Control-Allow-Methods: GET, OPTIONS");
 header("Content-Type: application/json");
 
 require_once __DIR__ . '/vendor/autoload.php';
@@ -32,8 +32,6 @@ if ($_SERVER['REQUEST_METHOD']==='OPTIONS'){
     http_response_code(200);
     exit;
 }
-$input = file_get_contents("php://input");
-$data = json_decode($input, true);
 
 $headers = getallheaders();
 if(!isset($headers['Authorization'])){
@@ -51,7 +49,6 @@ try {
     echo json_encode(['status'=>'error', "message" => 'Invalid token']);
     exit;
 }
-
 $clientId = $decoded->user->client_id;
 
 $stmt = mysqli_prepare($conn, "SELECT * FROM rdvs WHERE client_id = ?");
@@ -60,10 +57,17 @@ mysqli_stmt_execute($stmt);
 $resultRdvs = mysqli_stmt_get_result($stmt);
 mysqli_stmt_close($stmt);
 $rdvs = mysqli_fetch_all($resultRdvs, MYSQLI_ASSOC);
-// et si c'est un conseiller ???? 
-if ($resultRdvs) {
-    echo json_encode(["status"=>"success", "message"=>"Loading RDVs successful", "rdvs"=>$rdvs]);
+
+$stmt = mysqli_prepare($conn, "SELECT * FROM rdvs WHERE client_id <> ?");
+mysqli_stmt_bind_param($stmt, "i", $clientId);
+mysqli_stmt_execute($stmt);
+$resultOthers = mysqli_stmt_get_result($stmt);
+mysqli_stmt_close($stmt);
+$others = mysqli_fetch_all($resultOthers, MYSQLI_ASSOC);
+
+if ($resultRdvs && $resultOthers) {
+    echo json_encode(["status"=>"success", "message"=>"Loading RDVs successful", "rdvs"=>$rdvs, "others"=>$others]);
 } else {
-    echo json_encode(["status"=>"error", "message"=>$conn['error']]);
+    echo json_encode(["status"=>"error", "message"=>mysqli_error($conn)]);
 };
 ?>

@@ -1,7 +1,7 @@
 <?php
 header("Access-Control-Allow-Origin: *");
 header("Access-Control-Allow-Headers: Content-Type, Authorization");
-header("Access-Control-Allow-Method: POST, OPTIONS");
+header("Access-Control-Allow-Methods: POST, OPTIONS");
 header("Content-Type: application/json");
 
 require_once __DIR__ . '/vendor/autoload.php';
@@ -28,32 +28,54 @@ if (
     !isset($data['firstname'])||
     !isset($data['name'])||
     !isset($data['email'])||
-    !isset($data['pwd'])
+    !isset($data['pwd'])||
+    !isset($data['conseillerFirstname'])||
+    !isset($data['conseillerName'])
 ){
     echo json_encode(["status"=>"error", "message"=>"Invalid input"]);
     exit;
 }
-// $firstname = mysqli_real_escape_string($conn, $data['firstname']);
-// $name = mysqli_real_escape_string($conn, $data['name']);
-// $email = mysqli_real_escape_string($conn, $data['email']);
 $pwd = password_hash($data['pwd'], PASSWORD_BCRYPT);
-
 $stmt = mysqli_prepare($conn, "SELECT * FROM clients WHERE client_email = ?");
-mysqli_stmt_bind_param($stmt, "i", $data['email']);
+mysqli_stmt_bind_param($stmt, "s", $data['email']);
 mysqli_stmt_execute($stmt);
 $checkClient = mysqli_stmt_get_result($stmt);
 mysqli_stmt_close($stmt);
 if (mysqli_num_rows($checkClient) > 0) {
     echo json_encode(["status"=>"error", "message"=>"Account already exists!"]);
     exit;
-}
-$stmt = mysqli_prepare($conn, "INSERT INTO clients (client_firstname, client_name, client_email, client_pwd) VALUES (?,?,?,?)");
-mysqli_stmt_bind_param($stmt, "ssss", $data['firstname'], $data['name'], $data['email'], $pwd);
+}else{
+    $stmt = mysqli_prepare($conn, "SELECT * FROM conseillers WHERE conseiller_email = ?");
+    mysqli_stmt_bind_param($stmt, "s", $data['email']);
+    mysqli_stmt_execute($stmt);
+    $checkConseiller = mysqli_stmt_get_result($stmt);
+    mysqli_stmt_close($stmt);
+    if (mysqli_num_rows($checkConseiller) > 0) {
+        echo json_encode(["status"=>"error", "message"=>"Account already exists!"]);
+        exit;
+    };
+};
+
+/* recevoir les noms du conseiller tester leur validité et creeer une variable pour stocker l'id conseiller qui sera envoyer a insert dans le createaccount */
+
+$stmt = mysqli_prepare($conn, "SELECT conseiller_id FROM conseillers WHERE conseiller_firstname = ? AND conseiller_name = ?");
+mysqli_stmt_bind_param($stmt, "ss", $data['conseillerFirstname'], $data['conseillerName']);
+mysqli_stmt_execute($stmt);
+mysqli_stmt_bind_result($stmt, $conseillerId);
+mysqli_stmt_fetch($stmt);
+mysqli_stmt_close($stmt);
+if (!$conseillerId) {
+    echo json_encode(["status"=>"error", "message"=>"Invalid conseiller firstname or name!"]);
+    exit;
+};
+
+$stmt = mysqli_prepare($conn, "INSERT INTO clients (client_firstname, client_name, client_email, client_pwd, conseiller_id) VALUES (?,?,?,?,?)");
+mysqli_stmt_bind_param($stmt, "ssssi", $data['firstname'], $data['name'], $data['email'], $pwd, $conseillerId);
 $addClient = mysqli_stmt_execute($stmt);
 mysqli_stmt_close($stmt);
 if ($addClient) {
     echo json_encode(["status"=>"success", "message"=>"Created account successful"]);
 } else {
-    echo json_encode(["status"=>"error", "message"=>$conn['error']]);
+    echo json_encode(["status"=>"error", "message"=>mysqli_error($conn)]);
 };
 ?>

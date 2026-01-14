@@ -22,13 +22,6 @@ let events = [
 
 export default function Calendar({user, setUser}) {
 const [rdvs, setRdvs] = useState({})
-const [rdvData, setRdvData] = useState({
-  id:"",
-  start:"",
-  end:"",
-  conseiller_id:"",
-  client_id:""
-});
 const [evenements, setEvenements] = useState({
     id:"", 
     rdv_dh_deb:"", 
@@ -40,7 +33,6 @@ const [evenements, setEvenements] = useState({
 
   const [errorMessage, setErrorMessage] = useState("");
   const [successMessage, setSuccessMessage] = useState("");
-  const [selectedEvent, setSelectedEvent] = useState(null);
 
   useEffect(() => {
     async function loadRdv () {

@@ -1,16 +1,18 @@
 import Footer from "./Footer"
 import Header from "./Header"
-import Calendar from "./Calendar"
+import CalendarClient from "./CalendarClient"
+import PrivateRoute from "./PrivateRoute";
 import { useEffect,useState } from "react";
 import { useNavigate } from "react-router";
 import Logout from "./Logout";
 import { jwtDecode } from "jwt-decode";
+import CalendarConseiller from "./CalendarConseiller";
 
 export default function Dashboard () {
     useEffect(() => {
         document.title = 'Talyscom - Tableau de bord';
     });
-    const [user, setUser] = useState(null);
+    const [user, setUser] = useState({});
     const navigate = useNavigate();
     useEffect(()=> {
         const token = localStorage.getItem("token");
@@ -35,14 +37,20 @@ export default function Dashboard () {
             <Logout user={user} setUser={setUser} />
             <main>
                 <h1>Votre tableau de bord</h1>
-                <div>
+                {user.client_id && <><div>
                     Bonjour {user.client_firstname},<br/>
-                    Cette interface vous permettra de réserver un rendez-vous avec votre conseiller commercial. <br/>
-                    Pour réserver un rendez-vous, cliquez sur la demi-heure qui vous convient et confirmez la réservation. <br/>
-                    Pour annuler un rendez-vous, cliquez sur le rendez-vous et confirmez l'annulation. <br/>
-                    Pour décaler un rendez vous, déplacez le rendez-vous sur la demi-heure qui vous convient et confirmez la modification.
+                    Cette interface vous permettra de gérer vos rendez-vous avec votre conseiller commercial {user.conseiller_firstname} {user.conseiller_name}. <br/>
+                    Pour <strong>réserver</strong> un rendez-vous, <strong>cliquez</strong> sur la demi-heure qui vous convient et confirmez <strong>la réservation</strong>. <br/>
+                    Pour <strong>annuler</strong> un rendez-vous, <strong>cliquez</strong> sur le rendez-vous et confirmez <strong>l&apos;annulation</strong>. <br/>
+                    Pour <strong>décaler</strong> un rendez vous, <strong>déplacez</strong> le rendez-vous sur la demi-heure qui vous convient et confirmez <strong>la modification</strong>.
                 </div>
-                {/*<PrivateRoute>*/<Calendar user={user} setUser={setUser}/>/*</PrivateRoute>*/}
+                <PrivateRoute><CalendarClient/></PrivateRoute></>}
+                {user.conseiller_id && <><div>
+                    Bonjour {user.conseiller_firstname},<br/>
+                    Cette interface vous permettra de suivre les rendez-vous que vos clients ont réservé. <br/>
+                    Pour <strong>lire</strong> les informations qui concernent un rendez-vous, <strong>cliquez dessus.</strong><br/>
+                </div>
+                <PrivateRoute><CalendarConseiller/></PrivateRoute></>}
             </main>
             <Footer />
         </>

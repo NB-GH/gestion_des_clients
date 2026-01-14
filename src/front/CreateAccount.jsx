@@ -12,7 +12,9 @@ export default function CreateAccount() {
         firstname: "",
         name: "",
         email: "",
-        pwd: ""
+        pwd: "",
+        conseillerFirstname: "",
+        conseillerName: ""
     });
     const [errorMessage, setErrorMessage] = useState("");
     const [successMessage, setSuccessMessage] = useState("");
@@ -20,24 +22,23 @@ export default function CreateAccount() {
 
     const handleSubmit = async (e) => {
         e.preventDefault();
-        const {firstname, name, email, pwd} = formData;
-        if (!firstname || !name || !email || !pwd) {
+        const {firstname, name, email, pwd, conseillerFirstname, conseillerName} = formData;
+        if (!firstname || !name || !email || !pwd || !conseillerFirstname || !conseillerName) {
             setErrorMessage("Il manque des informations, merci de les renseigner.")
             return;
         };
         try {
             const apiPath = import.meta.env.VITE_API_ROOT;
             console.log(apiPath);
-            console.log(import.meta.env)
+            console.log(import.meta.env);
             const response = await fetch(
                 `${apiPath}/create_account_action.php`,{
                     method: 'POST',
                     headers: {"Content-Type": "application/json"},
-                    body: JSON.stringify({firstname, name, email, pwd}),
+                    body: JSON.stringify({firstname, name, email, pwd, conseillerFirstname, conseillerName}),
                 });
             const text = await response.text();
             console.log("Réponse brute login:", text);
-        
             try {
             const data = JSON.parse(text);
             if (data.status === "success") {
@@ -47,7 +48,9 @@ export default function CreateAccount() {
                     firstname: "",
                     name: "",
                     email: "",
-                    pwd: ""
+                    pwd: "",
+                    conseillerFirstname: "",
+                    conseillerName: ""
                 });
                 setTimeout(() => {navigate("/login");
                 }, 2000);
@@ -72,12 +75,13 @@ export default function CreateAccount() {
                 <div>
                     Nous sommes heureux de vous accueillir parmi nous<br/>
                     Merci de créez votre compte. <br/>
-                    Il vous permettra d'accéder à votre calendrier de rendez vous avec votre conseiller commercial.
+                    Il vous permettra d&apos;accéder à votre calendrier de rendez vous avec votre conseiller commercial.
                     Vous pourrez aussi réserver, modifier ou annuler un rendez vous avec lui.
                 </div>
                 <section className="bulle">
-                    <div>Nous avons besoin de votre prénom et de votre nom.
-                        Pour vous connecter, vous aurez besoin d'une adresse mail et d'un mot de passe.
+                    <div>
+                        Nous avons besoin de votre prénom et de votre nom, ainsi que de ceux de votre conseiller commercial, qui vous ont été communiqués en agence.
+                        Pour vous connecter, vous aurez besoin d&apos;une adresse mail et d&apos;un mot de passe.
                     </div>
                     <form onSubmit={handleSubmit} method="post">
                         <div className="div-form">
@@ -95,6 +99,14 @@ export default function CreateAccount() {
                         <div className="div-form">
                             <label htmlFor="pwd">Votre mot de passe</label><br/>
                             <input type="password" name="pwd" id="pwd" value={formData.pwd} onChange={(e) => {setFormData({...formData, pwd: e.target.value})}} required/>
+                        </div>
+                        <div className="div-form">
+                            <label htmlFor="conseiller_firstname">Prénom du conseiller</label><br/>
+                            <input type="text" name="conseiller_firstname" id="conseiller_firstname" placeholder="respectez l'orthographe" value={formData.conseillerFirstname} onChange={(e) => {setFormData({...formData, conseillerFirstname: e.target.value})}} required/>
+                        </div>
+                        <div className="div-form">
+                            <label htmlFor="conseiller_name">Nom du conseiller</label><br/>
+                            <input type="text" name="conseiller_name" id="conseiller_name" placeholder="respectez l'orthographe" value={formData.conseillerName} onChange={(e) => {setFormData({...formData, conseillerName: e.target.value})}} required/>
                         </div>
                         {errorMessage && (<div className="alert alert-danger" role="alert">{errorMessage}</div>)}
                         {successMessage && (<div className="alert alert-success" role="alert">{successMessage}</div>)}

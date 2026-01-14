@@ -1,7 +1,7 @@
 <?php
 header("Access-Control-Allow-Origin: *");
 header("Access-Control-Allow-Headers: Content-Type, Authorization");
-header("Access-Control-Allow-Method: PUT, OPTIONS");
+header("Access-Control-Allow-Methods: PUT, OPTIONS");
 header("Content-Type: application/json");
 
 require_once __DIR__ . '/vendor/autoload.php';
@@ -71,7 +71,6 @@ mysqli_stmt_close($stmt);
 if ($changeRdv) {
     echo json_encode(["status"=>"success", "message"=>"updated the RDV successful"]);
 } else {
-    echo json_encode(["status"=>"error", "message"=>$conn['error']]);
-};
-
+    echo json_encode(["status"=>"error", "message"=>mysqli_error($conn)]);
+}; 
 ?>

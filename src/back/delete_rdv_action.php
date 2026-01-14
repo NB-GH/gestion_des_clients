@@ -1,7 +1,7 @@
 <?php
 header("Access-Control-Allow-Origin: *");
 header("Access-Control-Allow-Headers: Content-Type, Authorization");
-header("Access-Control-Allow-Method: DELETE, OPTIONS");
+header("Access-Control-Allow-Methods: DELETE, OPTIONS");
 header("Content-Type: application/json");
 
 require_once __DIR__ . '/vendor/autoload.php';
@@ -59,15 +59,13 @@ try {
 }
 $clientId = $decoded->user->client_id;
 
-$startTimestamp = strtotime($data['start']);
-$endTimestamp = strtotime($data['end']);
 $stmt = mysqli_prepare($conn, "DELETE FROM rdvs WHERE (id,client_id)=(?,?)");
 mysqli_stmt_bind_param($stmt, "ii", $data['id'], $clientId);
 $deleteRdv = mysqli_stmt_execute($stmt);
 mysqli_stmt_close($stmt);
 if ($deleteRdv) {
-    echo json_encode(["status"=>"success", "message"=>"Created the RDV successful"]);
+    echo json_encode(["status"=>"success", "message"=>"Deleted the RDV successful"]);
 } else {
-    echo json_encode(["status"=>"error", "message"=>$conn['error']]);
+    echo json_encode(["status"=>"error", "message"=>mysqli_error($conn)]);
 };
 ?>
