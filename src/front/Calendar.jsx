@@ -63,18 +63,20 @@ const [evenements, setEvenements] = useState({
         const text = await response.text();
         console.log("Réponse brute login:", text);
         try{
-        const data = JSON.parse(text);
+          const data = JSON.parse(text);
           console.log(data);
-        if(!data.status ==="success"){
-          setSuccessMessage(data.message);
-          setErrorMessage("");
-          setRdvs(data.rdvs);
-        } else {
-          setErrorMessage(data.message || "Loading to RDV failed !");
-          setSuccessMessage("");
-        }
+          if(data.status === "success"){
+            setSuccessMessage(data.message);
+            setErrorMessage("");
+            setRdvs(data.rdvs);
+          } else {
+            setErrorMessage(data.message || "Loading to RDV failed !");
+            setSuccessMessage("");
+          }
         }catch(parseError){
-          console.error("error parsing.json", parseError)
+          console.error("error parsing.json", parseError);
+          setErrorMessage("Erreur de lecture de la réponse serveur");
+          setSuccessMessage("");
         }
       } catch (err) {
         setErrorMessage("Server error :"+ err.message);
@@ -98,6 +100,12 @@ const [evenements, setEvenements] = useState({
   };
 
   async function handleDateClick (info) {
+    // Bloquer la prise de RDV depuis la vue mois (dayGridMonth)
+    if (info.view.type === 'dayGridMonth') {
+      alert('La prise de rendez-vous n\'est pas disponible dans la vue mois.\nVeuillez utiliser la vue semaine ou jour pour réserver un créneau.');
+      return;
+    }
+    
     const start = new Date(info.date);
     const end = new Date(info.date);
     end.setMinutes(end.getMinutes() + 30);
@@ -155,17 +163,23 @@ const [evenements, setEvenements] = useState({
           body: JSON.stringify({start, end})
         });
       const text = await response.text();
-      console.log("Réponse brute login:", text);
+      console.log("Réponse brute createRdv:", text);
       try{
         const data = JSON.parse(text);
         setEvenements(data);
         console.log(evenements);
-      if(!data.status ==="success"){
-        setErrorMessage(data.message || "Creating the RDV failed !");
-        setSuccessMessage("");
-      }
+        if(data.status === "success"){
+          setSuccessMessage(data.message || "RDV créé avec succès !");
+          setErrorMessage("");
+          window.location.reload();
+        } else {
+          setErrorMessage(data.message || "Creating the RDV failed !");
+          setSuccessMessage("");
+        }
       }catch(parseError){
-        console.error("error parsing.json", parseError)
+        console.error("error parsing.json", parseError);
+        setErrorMessage("Erreur de lecture de la réponse serveur");
+        setSuccessMessage("");
       }
     } catch (err) {
       setErrorMessage("Server error :"+ err.message);
@@ -186,17 +200,23 @@ const [evenements, setEvenements] = useState({
           body: JSON.stringify({id})
         });
       const text = await response.text();
-      console.log("Réponse brute login:", text);
+      console.log("Réponse brute deleteRdv:", text);
       try{
-      const data = JSON.parse(text);
+        const data = JSON.parse(text);
         setEvenements(data);
         console.log(evenements);
-      if(!data.status ==="success"){
-        setErrorMessage(data.message || "Deleting the RDV failed !");
-        setSuccessMessage("");
-      }
+        if(data.status === "success"){
+          setSuccessMessage(data.message || "RDV supprimé avec succès !");
+          setErrorMessage("");
+          window.location.reload();
+        } else {
+          setErrorMessage(data.message || "Deleting the RDV failed !");
+          setSuccessMessage("");
+        }
       }catch(parseError){
-        console.error("error parsing.json", parseError)
+        console.error("error parsing.json", parseError);
+        setErrorMessage("Erreur de lecture de la réponse serveur");
+        setSuccessMessage("");
       }
     } catch (err) {
       setErrorMessage("Server error :"+ err.message);
@@ -217,17 +237,23 @@ const [evenements, setEvenements] = useState({
           body: JSON.stringify({id, start, end})
         });
       const text = await response.text();
-      console.log("Réponse brute login:", text);
+      console.log("Réponse brute updateRdv:", text);
       try{
-      const data = JSON.parse(text);
+        const data = JSON.parse(text);
         setEvenements(data);
         console.log(evenements);
-      if(!data.status ==="success"){
-        setErrorMessage(data.message || "Updating the RDV failed !");
-        setSuccessMessage("");
-      }
+        if(data.status === "success"){
+          setSuccessMessage(data.message || "RDV mis à jour avec succès !");
+          setErrorMessage("");
+          window.location.reload();
+        } else {
+          setErrorMessage(data.message || "Updating the RDV failed !");
+          setSuccessMessage("");
+        }
       }catch(parseError){
-        console.error("error parsing.json", parseError)
+        console.error("error parsing.json", parseError);
+        setErrorMessage("Erreur de lecture de la réponse serveur");
+        setSuccessMessage("");
       }
     } catch (err) {
       setErrorMessage("Server error :"+ err.message);
