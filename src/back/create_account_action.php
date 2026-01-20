@@ -68,7 +68,6 @@ if (!$conseillerId) {
     echo json_encode(["status"=>"error", "message"=>"Invalid conseiller firstname or name!"]);
     exit;
 };
-
 $stmt = mysqli_prepare($conn, "INSERT INTO clients (client_firstname, client_name, client_email, client_pwd, conseiller_id) VALUES (?,?,?,?,?)");
 mysqli_stmt_bind_param($stmt, "ssssi", $data['firstname'], $data['name'], $data['email'], $pwd, $conseillerId);
 $addClient = mysqli_stmt_execute($stmt);

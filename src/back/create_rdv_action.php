@@ -62,7 +62,7 @@ $clientId = $decoded->user->client_id;
 $conseillerFirstname = $decoded->user->conseiller_firstname;
 $conseillerName = $decoded->user->conseiller_name;
 
-$stmt = mysqli_prepare($conn, "SELECT conseillerId FROM conseillers WHERE conseiller_firstname = ? AND conseiller_name = ?");
+$stmt = mysqli_prepare($conn, "SELECT conseiller_id FROM conseillers WHERE conseiller_firstname = ? AND conseiller_name = ?");
 mysqli_stmt_bind_param($stmt, "ss", $conseillerFirstname, $conseillerName);
 mysqli_stmt_execute($stmt);
 mysqli_stmt_bind_result($stmt, $conseillerId);

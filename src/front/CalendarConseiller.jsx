@@ -11,7 +11,7 @@ import interactionPlugin from '@fullcalendar/interaction'
 let heureDeb = '09:00:00';
 let heureFin = '18:00:00';
 
-export default function CalendarConseiller({user, setUser}) {
+export default function CalendarConseiller() {
   const [rdvs, setRdvs] = useState([]);
   const navigate = useNavigate();
   const token = localStorage.getItem("token");

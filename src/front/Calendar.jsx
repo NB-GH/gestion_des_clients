@@ -84,6 +84,10 @@ const [evenements, setEvenements] = useState({
   };
 
   async function handleDateClick (info) {
+    if (info.view.type === 'dayGridMonth') {
+      alert('La prise de rendez-vous n\'est pas disponible dans la vue mois.\nVeuillez utiliser la vue semaine ou jour pour réserver un créneau.');
+      return;
+    };
     const start = new Date(info.date);
     const end = new Date(info.date);
     end.setMinutes(end.getMinutes() + 30);

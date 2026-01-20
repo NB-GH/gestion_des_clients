@@ -7,34 +7,11 @@ import listPlugin from '@fullcalendar/list'
 import interactionPlugin from '@fullcalendar/interaction'
 //import { sliceEvents } from '@fullcalendar/core'
 
-//Ces infos seront complétés par une API depuis dashboard du conseiller
-let heureDeb = '09:00:00';
-let heureFin = '18:00:00';
-let events = [
-  {id:0, title:'maria', date:'2025-12-25T12:05:00', editable: false},
-  {id:1, title:'marcella', date: '2025-12-26T12:00:00', editable:true},
-  {id:2, title: 'angella', date: '2025-12-24T15:00:00'},
-  {id:3, title: 'perilla', date: '2025-12-29T11:30:00'}
-  // {url:'./events.php'}
-];
-
-export default function CalendarClient({user, setUser}) {
+export default function CalendarClient() {
   const [rdvs, setRdvs] = useState([]);
   const [others, setOthers] = useState([]);
-  const [rdvData, setRdvData] = useState({
-    id:"",
-    start:"",
-    end:"",
-    conseiller_id:"",
-    client_id:""
-  });
-  const [evenements, setEvenements] = useState({
-    id:"", 
-    rdv_dh_deb:"", 
-    rdv_dh_fin:"", 
-    conseiller_id:"", 
-    client_id:""
-  }); 
+  const heureDeb = '09:00:00';
+  const heureFin = '17:00:00';
   const navigate = useNavigate();
   const token = localStorage.getItem("token");
 
@@ -60,7 +37,7 @@ export default function CalendarClient({user, setUser}) {
       if(data.status ==="success"){
         setSuccessMessage(data.message);
         setErrorMessage("");
-        const formattedRdvs = (data.rdvs||[]).map((rdv)=>({id: rdv.id, title: `RDV ${rdv.id}`, start: rdv.start, end: rdv.end, editable: true, startEditable: true, durationEditable: false}));
+        const formattedRdvs = (data.rdvs||[]).map((rdv)=>({id: rdv.id, title: 'Rendez-vous', start: rdv.start, end: rdv.end, editable: true, startEditable: true, durationEditable: false}));
         setRdvs(formattedRdvs);
         const formattedOthers = (data.others||[]).map((other)=>({start: other.start, end: other.end, display:'background', backgroundColor:'red', editable: false, durationEditable: false, startEditable: false}));
         setOthers(formattedOthers);
@@ -103,6 +80,8 @@ export default function CalendarClient({user, setUser}) {
   };
 
   async function handleDateClick (info) {
+    const maintenant = new Date().getTime();
+    const deuxJours = (maintenant + 172800000);
     const start = new Date(info.date);
     const end = new Date(info.date);
     end.setMinutes(end.getMinutes() + 30);
@@ -112,15 +91,28 @@ export default function CalendarClient({user, setUser}) {
         return;
       }
     }
+    if (info.view.type === 'dayGridMonth') {
+      alert('La réservation de rendez-vous n\'est pas possible dans la vue Mois.\nVeuillez utiliser la vue Semaine ou Jour pour réserver un créneau.');
+      return;
+    };
+    if (info.date.getTime() < maintenant){
+      return;
+    } else if (info.date.getTime() < deuxJours){
+      alert('La réservation d\'un rendez-vous dans les 48 heures n\'est pas possible. Veuillez choisir un créneau ultérieur.');
+      return;
+    };
+
     const confirmCreate = window.confirm(`Rendez-vous le ${formatDateTimeFR(start)} et jusqu'à ${formatTimeFR(end)}\n\n Êtes vous sûr de vouloir réserver ce rendez-vous ?\n (cette action est irréversible)`);
     if (confirmCreate) {
-      createRdv(start, end, user.conseiller_firstname, user.conseiller_name);
+      createRdv(start, end);
     }else{
       return;
     };
   };
 
   async function handleEventClick (info) {
+    const maintenant = new Date().getTime();
+    const deuxJours = (maintenant + 172800000);
     const event = info.event;
     for (let i=0; i<others.length; i++){
       const otherStartTime = new Date(others[i].start).getTime();
@@ -128,7 +120,14 @@ export default function CalendarClient({user, setUser}) {
         return;
       }
     }
-    const confirmDelete = window.confirm(`Rendez-vous le ${formatDateTimeFR(event.start)} et jusqu'à ${formatTimeFR(event.end)}\n\n Êtes vous sûr de vouloir supprimer ce rendez-vous ?\n (cette action est irréversible)`);
+    if (event.start.getTime() < maintenant){
+      return;
+    }else if (event.start.getTime() < deuxJours){
+      alert('L\'annulation d\'un rendez-vous dans les 48 heures n\'est pas possible. Veuillez contacter directement votre conseiller commercial.');
+      return;
+    };
+
+    const confirmDelete = window.confirm(`Rendez-vous le ${formatDateTimeFR(event.start)} et jusqu'à ${formatTimeFR(event.end)}\n\n Êtes vous sûr de vouloir annuler ce rendez-vous ?\n (cette action est irréversible)`);
     if (confirmDelete) {
       deleteRdv(event.id);
     }else{
@@ -137,8 +136,31 @@ export default function CalendarClient({user, setUser}) {
   };
 
   async function handleEventDrop (info) {
+    const maintenant = new Date().getTime();
+    const deuxJours = (maintenant + 172800000);
+    if (info.view.type === 'dayGridMonth') {
+      alert('La modification de rendez-vous n\'est pas possible dans la vue Mois.\nVeuillez utiliser la vue Semaine ou Jour pour décaler un créneau.');
+      info.revert();
+      return;
+    };
     const newEvent = info.event;
     const oldEvent = info.oldEvent;
+    if (oldEvent.start.getTime() < maintenant) {
+      info.revert();
+      return;
+    } else if (newEvent.start.getTime() < maintenant) {
+      info.revert();
+      return;
+    }else if (oldEvent.start.getTime() < deuxJours) {
+      alert('La modification d\'un rendez-vous dans les 48 heures n\'est pas possible. Veuillez contacter directement votre conseiller commercial.');
+      info.revert();
+      return;
+    }else if (newEvent.start.getTime() < deuxJours) {
+      alert('La modification d\'un rendez-vous dans les 48 heures n\'est pas possible. Veuillez choisir vers un créneau ultérieur.');
+      info.revert();
+      return;
+    };
+
     const confirmUpdate = window.confirm(`Rendez-vous le ${formatDateTimeFR(oldEvent.start)} et jusqu'à ${formatTimeFR(oldEvent.end)}\n\n Êtes vous sûr de vouloir décaler ce rendez-vous au ${formatDateTimeFR(newEvent.start)} et jusqu'à ${formatTimeFR(newEvent.end)} ?\n (cette action est irréversible)`);
     if (confirmUpdate) {
       updateRdv(oldEvent.id, newEvent.start, newEvent.end);
@@ -254,6 +276,7 @@ export default function CalendarClient({user, setUser}) {
         plugins={[ dayGridPlugin,listPlugin,timeGridPlugin,interactionPlugin ]}
         initialView="timeGridWeek"
         weekends={true}
+        aspectRatio={1.6}
         //duration={00:30}
         //evenements enregistrés
         events={[...rdvs, ...others]}
