@@ -5,7 +5,6 @@ import timeGridPlugin from '@fullcalendar/timegrid'
 import dayGridPlugin from '@fullcalendar/daygrid' 
 import listPlugin from '@fullcalendar/list' 
 import interactionPlugin from '@fullcalendar/interaction'
-//import { sliceEvents } from '@fullcalendar/core'
 
 export default function CalendarClient() {
   const [rdvs, setRdvs] = useState([]);
@@ -18,6 +17,8 @@ export default function CalendarClient() {
   const [errorMessage, setErrorMessage] = useState("");
   const [successMessage, setSuccessMessage] = useState("");
 
+  // fonction qui gère la requête API vers load_rdv_action.php
+  // pour charger tous les rdv du client connecté 
   async function loadRdv () {
     try{
       const apiPath = import.meta.env.VITE_API_ROOT;
@@ -29,13 +30,9 @@ export default function CalendarClient() {
             'Content-Type': 'application/json'
           }
         });
-      const text = await response.text();
-      console.log("Réponse brute login:", text);
-      try{
-      const data = JSON.parse(text);
-      console.log(data);
+      const data = await response.json();
       if(data.status ==="success"){
-        setSuccessMessage(data.message);
+        setSuccessMessage(data.message|| "Loading to RDV succeed !");
         setErrorMessage("");
         const formattedRdvs = (data.rdvs||[]).map((rdv)=>({id: rdv.id, title: 'Rendez-vous', start: rdv.start, end: rdv.end, editable: true, startEditable: true, durationEditable: false}));
         setRdvs(formattedRdvs);
@@ -45,14 +42,12 @@ export default function CalendarClient() {
         setErrorMessage(data.message || "Loading to RDV failed !");
         setSuccessMessage("");
       }
-      }catch(parseError){
-        console.error("error parsing.json", parseError)
-      }
     } catch (err) {
-      setErrorMessage("Server error :"+ err.message);
+      console.error("Error :", err)
+      setErrorMessage("Server connection error");
       setSuccessMessage("");
     };
-  };
+  };      
 
   useEffect(() => {
     if(token){
@@ -60,7 +55,7 @@ export default function CalendarClient() {
     }else{
       navigate("/login");
     }}, [navigate]);
-
+  // fonctions qui formatent les dates et heures
   function formatDateTimeFR(date) {
     return new Intl.DateTimeFormat("fr-FR", {
       weekday: "long",
@@ -79,6 +74,8 @@ export default function CalendarClient() {
     }).format(date);
   };
 
+  // fonction qui gère le click sur une date et ouvre 
+  // une alerte de création de rdv 
   async function handleDateClick (info) {
     const maintenant = new Date().getTime();
     const deuxJours = (maintenant + 172800000);
@@ -110,6 +107,8 @@ export default function CalendarClient() {
     };
   };
 
+  // fonction qui gère le click sur un rdv et ouvre 
+  // une alerte d'annulation de rdv 
   async function handleEventClick (info) {
     const maintenant = new Date().getTime();
     const deuxJours = (maintenant + 172800000);
@@ -135,6 +134,8 @@ export default function CalendarClient() {
     };
   };
 
+  // fonction qui gère le drop d'un rdv et ouvre 
+  // une alerte de modification de rdv 
   async function handleEventDrop (info) {
     const maintenant = new Date().getTime();
     const deuxJours = (maintenant + 172800000);
@@ -169,8 +170,10 @@ export default function CalendarClient() {
     };
   };
 
+  // fonction qui gère la requête API vers create_rdv_action.php
+  // pour créer un rdv 
   async function createRdv (start, end) {
-    try{
+    try {
       const apiPath = import.meta.env.VITE_API_ROOT;
       const response = await fetch(
         `${apiPath}/create_rdv_action.php`,{
@@ -181,27 +184,24 @@ export default function CalendarClient() {
           },
           body: JSON.stringify({start, end})
         });
-      const text = await response.text();
-      console.log("Réponse brute login:", text);
-      try{
-      const data = JSON.parse(text);
+      const data = await response.json();
       if(data.status ==="success"){
-        setSuccessMessage(data.message);
+        setSuccessMessage(data.message|| "Creating the RDV succeed !");
         setErrorMessage("");
         loadRdv();
       }else{
         setErrorMessage(data.message || "Creating the RDV failed !");
         setSuccessMessage("");
       };
-      }catch(parseError){
-        console.error("error parsing.json", parseError)
-      }
     } catch (err) {
-      setErrorMessage("Server error :"+ err.message);
+      console.error("Error :", err)
+      setErrorMessage("Server connection error");
       setSuccessMessage("");
     };
-  };
+  };      
 
+  // fonction qui gère la requête API vers delete_rdv_action.php
+  // pour annuler un rdv 
   async function deleteRdv (id) {
     try {
       const apiPath = import.meta.env.VITE_API_ROOT;
@@ -214,27 +214,24 @@ export default function CalendarClient() {
           },
           body: JSON.stringify({id})
         });
-      const text = await response.text();
-      console.log("Réponse brute login:", text);
-      try{
-      const data = JSON.parse(text);
+      const data = await response.json();
       if(data.status ==="success"){
-        setSuccessMessage(data.message);
+        setSuccessMessage(data.message || "Deleting the RDV succeed !");
         setErrorMessage("");
         loadRdv();
       }else{
         setErrorMessage(data.message || "Deleting the RDV failed !");
         setSuccessMessage("");
       }
-      }catch(parseError){
-        console.error("error parsing.json", parseError)
-      }
     } catch (err) {
-      setErrorMessage("Server error :"+ err.message);
+      console.error("Error :", err)
+      setErrorMessage("Server connection error");
       setSuccessMessage("");
     };
-  };
+  };      
 
+  // fonction qui gère la requête API vers update_rdv_action.php
+  // pour modifier un rdv 
   async function updateRdv (id, start, end) {
     try{
       const apiPath = import.meta.env.VITE_API_ROOT;
@@ -247,38 +244,35 @@ export default function CalendarClient() {
           },
           body: JSON.stringify({id, start, end})
         });
-      const text = await response.text();
-      console.log("Réponse brute login:", text);
-      try{
-      const data = JSON.parse(text);
+      const data = await response.json();
       if(data.status ==="success"){
-        setSuccessMessage(data.message);
+        setSuccessMessage(data.message || "Updating the RDV succeed !");
         setErrorMessage("");
         loadRdv();
       }else{
         setErrorMessage(data.message || "Updating the RDV failed !");
         setSuccessMessage("");
       }
-      }catch(parseError){
-        console.error("error parsing.json", parseError)
-      }
     } catch (err) {
-      setErrorMessage("Server error :"+ err.message);
+      console.error("Error :", err)
+      setErrorMessage("Server connection error");
       setSuccessMessage("");
     };
-  };
-  // let isSelected = false;
+  };      
+
   return (
     <>
       <FullCalendar
-        defaultTimedEventDuration={'00:30'}
         //type de plugins
         plugins={[ dayGridPlugin,listPlugin,timeGridPlugin,interactionPlugin ]}
         initialView="timeGridWeek"
         weekends={true}
         aspectRatio={1.6}
-        //duration={00:30}
-        //evenements enregistrés
+        selectMirror={false}
+        eventMaxStack={1}
+        //Maintenant
+        nowIndicator={true}
+        // affichage et fonctions sur les rdv
         events={[...rdvs, ...others]}
         dateClick={handleDateClick}
         eventClick={handleEventClick}
@@ -300,141 +294,21 @@ export default function CalendarClient() {
         }}
         allDayText='Journée pleine'
         noEventsContent="Aucun événement à afficher"
-        //modifier l'evenement
+        //controle de l'interaction sur le calendrier
         editable={true}
         eventStartEditable={true}
         eventDurationEditable={false}
         selectable={true}
         eventOverlap={false}
         selectOverlap={false}
-        // reserve 
-        //forceEventDuration={true}
-        selectMirror={false}
-        //nombre maximal d'events par jour 
-        dayMaxEvents={true}
         //interdit la reservation allday
         allDaySlot={false}
-        //heure disponibles aux RDVs
+        //horaires et créneaux disponibles aux RDVs
         slotMinTime={heureDeb}
         slotMaxTime={heureFin}
         slotDuration="00:30:00"
         snapDuration="00:30:00"
-        //1event par 1
-        eventMaxStack={1}
-        //Maintenant
-        nowIndicator={true}
       />
     </>
-  )
-}
-
-
-
-// Alors, je dois recuperer le token du connecté pour savoir quels rdv renvoyer
-// Puis je dois ajouter dans Calendar.jsx encore une fonction pour ouvrir une modal
-// à la sélection sur un horaire pour réserver ce créneau avec deamnde de confirmation
-// et au click sur un evenement pour le supprimer avec confirmation
-// et au drop pour modifier l'evenement avec confiramtion aussi
-
-// Ensuite, il va falloir implémenter un envoi de mail aux 2 parties pour chacune de ces actions
-
-
-
-
-
-
-
-//Samuel jeudi 1 janv
-//const events = evenements.map(rdv => ({ id: rdv.id, title: rdv.title || rdv.client_nom, start: `${rdv.date}T${rdv.hour}`, end: rdv.date_fin ? `${rdv.date_fin}T${rdv.heure_fin}` : undefined, backgroundColor: getEventColor(rdv.statut), borderColor: getEventColor(rdv.statut), textColor: '#ffffff', extendedProps: { clientNom: rdv.client_nom, clientEmail: rdv.client_email, clientTel: rdv.client_tel, duree: rdv.duree, notes: rdv.notes, statut: rdv.statut } }));
-//const handleEventClick = (info) => { if (onEventClick) { onEventClick({ event: info.event, jsEvent: info.jsEvent, view: info.view }); } };
-// function Calendrier({
-//  evenements,
-// onDateClick,
-// onEventClick,
-// onEventDrop,
-// onEventResize
-// }) {
-// const calendarRef = useRef(null);
-
-
-// export default function Calendar () {
-//   const calendarRef = useRef(null)
-
-//   function goNext() {
-//     const calendarApi = calendarRef.current.getApi()
-//     calendarApi.next()
-//   }
-
-//   return (
-//     <>
-//       <button onClick={goNext}>Go Next !</button>
-//       <FullCalendar ref={calendarRef} plugins={[dayGridPlugin]}/>
-//     </>
-//   )
-// }
-
-// const events = [
-//   {title: 'Meeting', start: new Date()}
-// ]
-
-// export default function DemoApp() {
-//   return (
-//     <div>
-//       <h1>DemoApp</h1>
-//       <FullCalendar
-//         plugins={[ dayGridPlugin ]}
-//         initialView="dayGridMonth"
-//         weekends={false}
-//         events={events}
-//         eventContent={renderEventContent}
-//       />
-//     </div>
-//   )
-// }
-
-// function renderEventContent(){
-//   return (
-//     <>
-//       <b>{eventInfo.timeText}</b>
-//       <i>{eventInfo.event.title}</i>
-//     </>
-//   )
-// }
-
-// 
-//function renderEventContent(eventInfo) {
-//   return(
-//     <>
-//       <b>{eventInfo.timeText}</b>
-//       <i>{eventInfo.event.title}</i>
-//     </>
-//   )
-// }
-
-
-// function CustomView(props) {
-//   let segs = sliceEvents(props, true)
-//   return (
-//     <div>
-//       <div classNameName='view-title'>
-//         {props.dateProfile.currentRange.start.toUTCString()}
-//       </div>
-//       <div classNameName='view-events'>
-//         {segs.length} evenements
-//       </div>
-//     </div>
-//   );
-// }
-
-
-
-// const CustomViewPlugin = createPlugin({
-//   views: {
-//     custom: CustomView
-//   }
-// })
-
-
-
-
-
+  );
+};

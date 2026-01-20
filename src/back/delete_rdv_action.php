@@ -10,6 +10,7 @@ use Dotenv\Dotenv;
 use Firebase\JWT\JWT;
 use Firebase\JWT\Key;
 
+//utilisation de variables d'environnement
 $dotenv = Dotenv::createImmutable(__DIR__);
 $dotenv->load();
 
@@ -32,6 +33,8 @@ if ($_SERVER['REQUEST_METHOD']==='OPTIONS'){
     http_response_code(200);
     exit;
 }
+
+//test sur les données reçues
 $input = file_get_contents("php://input");
 $data = json_decode($input, true);
 if (
@@ -41,6 +44,7 @@ if (
     exit;
 }
 
+//test sur le token envoyé et extraction de l'id du client
 $headers = getallheaders();
 if(!isset($headers['Authorization'])){
     echo json_encode(['status'=>'error', 'message'=>'Authorization absent']);
@@ -59,6 +63,7 @@ try {
 }
 $clientId = $decoded->user->client_id;
 
+//supression du rdv
 $stmt = mysqli_prepare($conn, "DELETE FROM rdvs WHERE (id,client_id)=(?,?)");
 mysqli_stmt_bind_param($stmt, "ii", $data['id'], $clientId);
 $deleteRdv = mysqli_stmt_execute($stmt);

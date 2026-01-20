@@ -8,6 +8,7 @@ export default function Error() {
         document.title = 'Talyscom - Erreur'
     });
     return(
+        // page d'erreur pour toutes les pages inexistantes
         <>
             <Header />
             <main>

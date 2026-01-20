@@ -10,6 +10,8 @@ import Error from './Error.jsx';
 
 export default function App() {
   return (
+    // Dirige vers chacune des pages de l'application, 
+    // avec ou sans accès privé
     <BrowserRouter>
       <Routes>
         <Route path="/home" element={<Home />}/>
@@ -17,30 +19,10 @@ export default function App() {
         <Route path='/create_account' element={<CreateAccount />}/>
         <Route path="/dashboard" element={<PrivateRoute><Dashboard /></PrivateRoute>}/>
         <Route path="/" element={<Navigate to="/home" replace />} />
-        {/* ========== 404 ========== */}
-        {/* Toutes les autres routes inexistantes */}
         <Route path="*" element={<Error />} />
       </Routes>
     </BrowserRouter>
   )
 }
-
-// function App() {
-//  return (
-// <BrowserRouter>
-// <AuthProvider>
-// <Routes>
-// <Route path="/login" element={<PublicRoute><Login /></PublicRoute>}/>
-// <Route path="/register" element={<PublicRoute><Register /></PublicRoute>}/>
-// <Route path="/calendrier" element={<PrivateRoute><PageCalendrier /></PrivateRoute>}/>
-// <Route path="/" element={<Navigate to="/calendrier" replace />} />
-//  {/* ========== 404 ========== */}
-//  {/* Toutes les autres routes inexistantes */}
-//  <Route path="*" element={<NotFound />} />
-//  </Routes>
-//  </AuthProvider>
-//  </BrowserRouter>
-//  );
-// }
 
 

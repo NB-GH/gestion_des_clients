@@ -23,7 +23,6 @@ export default function Dashboard () {
         try{
             const decoded = jwtDecode(token);
             setUser(decoded.user);
-            console.log(decoded.user);
         } catch (error) {
             console.error("Invalid token: ", error);
             localStorage.removeItem("token");
@@ -32,6 +31,9 @@ export default function Dashboard () {
     },[navigate]);
     if (!user) return (<p>Chargement...</p>);
     return(
+        // tableau de bord où s'affiche le calendrier, nuances 
+        // entre le client connecté et le conseiller connecté
+        // accès privés vers CalendarClient.jsx et CalendarConseiller.jsx
         <>
             <Header />
             <Logout user={user} setUser={setUser} />
@@ -42,7 +44,8 @@ export default function Dashboard () {
                     Cette interface vous permettra de gérer vos rendez-vous avec votre conseiller commercial {user.conseiller_firstname } {user.conseiller_name}. <br/>
                     Pour <strong>réserver</strong> un rendez-vous, <strong>cliquez</strong> sur la demi-heure qui vous convient et confirmez <strong>la réservation</strong>. <br/>
                     Pour <strong>annuler</strong> un rendez-vous, <strong>cliquez</strong> sur le rendez-vous et confirmez <strong>l&apos;annulation</strong>. <br/>
-                    Pour <strong>décaler</strong> un rendez vous, <strong>déplacez</strong> le rendez-vous sur la demi-heure qui vous convient et confirmez <strong>la modification</strong>.
+                    Pour <strong>décaler</strong> un rendez-vous, <strong>déplacez</strong> le rendez-vous sur la demi-heure qui vous convient et confirmez <strong>la modification</strong>. <br/>
+                    <small>Aucune action n'est possible ni sur un rendez-vous passé, ni dans les 48 heures qui précedent un rendez-vous.</small>
                 </div>
                 <PrivateRoute><CalendarClient/></PrivateRoute></>}
                 {user.conseiller_id && <><div>

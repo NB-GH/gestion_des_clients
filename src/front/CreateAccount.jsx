@@ -20,6 +20,8 @@ export default function CreateAccount() {
     const [successMessage, setSuccessMessage] = useState("");
     const navigate = useNavigate();
 
+    // fonction qui gère la requête API vers create_account_action.php
+    // pour crééer un compte et rediriger vers la connexion
     const handleSubmit = async (e) => {
         e.preventDefault();
         const {firstname, name, email, pwd, conseillerFirstname, conseillerName} = formData;
@@ -29,20 +31,15 @@ export default function CreateAccount() {
         };
         try {
             const apiPath = import.meta.env.VITE_API_ROOT;
-            console.log(apiPath);
-            console.log(import.meta.env);
             const response = await fetch(
                 `${apiPath}/create_account_action.php`,{
                     method: 'POST',
                     headers: {"Content-Type": "application/json"},
                     body: JSON.stringify({firstname, name, email, pwd, conseillerFirstname, conseillerName}),
                 });
-            const text = await response.text();
-            console.log("Réponse brute login:", text);
-            try {
-            const data = JSON.parse(text);
+            const data = await response.json();
             if (data.status === "success") {
-                setSuccessMessage(data.message);
+                setSuccessMessage(data.message|| "Created account succeed !");
                 setErrorMessage("");
                 setFormData({
                     firstname: "",
@@ -58,25 +55,25 @@ export default function CreateAccount() {
                 setErrorMessage(data.message || "Created account failed !");
                 setSuccessMessage("");
             }
-            }catch(parseError){
-                console.error("error parsing.json", parseError)
-            }
         } catch (err) {
-            console.error("Fetch Error :", err);
-            setErrorMessage("Server error or CORS issue");
-            setSuccessMessage("");            
-        }
-    }; 
+            console.error("Error :", err)
+            setErrorMessage("Server connection error");
+            setSuccessMessage("");
+        };
+    };      
+
     return(
+        // création de compte avec infos sur le client 
+        // et le conseiller correspondant, assigné en agence
         <>
-            <Header />
+        <Header />
             <main>
                 <h1>Créez votre compte</h1>
                 <div>
                     Nous sommes heureux de vous accueillir parmi nous<br/>
                     Merci de créez votre compte. <br/>
-                    Il vous permettra d&apos;accéder à votre calendrier de rendez vous avec votre conseiller commercial.
-                    Vous pourrez aussi réserver, modifier ou annuler un rendez vous avec lui.
+                    Il vous permettra d&apos;accéder à votre calendrier de rendez-vous avec votre conseiller commercial.
+                    Vous pourrez aussi réserver, modifier ou annuler un rendez-vous avec lui.
                 </div>
                 <section className="bulle">
                     <div>

@@ -5,19 +5,19 @@ import timeGridPlugin from '@fullcalendar/timegrid'
 import dayGridPlugin from '@fullcalendar/daygrid' 
 import listPlugin from '@fullcalendar/list' 
 import interactionPlugin from '@fullcalendar/interaction'
-//import { sliceEvents } from '@fullcalendar/core'
-
-//Ces infos seront complétés par une API depuis dashboard du conseiller
-let heureDeb = '09:00:00';
-let heureFin = '18:00:00';
 
 export default function CalendarConseiller() {
   const [rdvs, setRdvs] = useState([]);
+  const heureDeb = '09:00:00';
+  const heureFin = '17:00:00';
   const navigate = useNavigate();
   const token = localStorage.getItem("token");
 
   const [errorMessage, setErrorMessage] = useState("");
   const [successMessage, setSuccessMessage] = useState("");
+
+  // fonction qui gère la requête API vers load_all_rdv_action.php
+  // pour charger tous les rdv du conseiller connecté 
 
   async function loadAllRdv () {
     try{
@@ -30,13 +30,9 @@ export default function CalendarConseiller() {
             'Content-Type': 'application/json'
           }
         });
-      const text = await response.text();
-      console.log("Réponse brute login:", text);
-      try{
-      const data = JSON.parse(text);
-      console.log(data);
+      const data = await response.json();
       if(data.status ==="success"){
-        setSuccessMessage(data.message);
+        setSuccessMessage(data.message || "Loading to all RDV succeed !");
         setErrorMessage("");
         const formattedRdvs = (data.allRdvs||[]).map((rdv)=>({id: rdv.id, title: `${rdv.client_firstname} ${rdv.client_name}`, start: rdv.start, end: rdv.end, extendedProps: {client_firstname: rdv.client_firstname, client_name: rdv.client_name}}));
         setRdvs(formattedRdvs);
@@ -44,14 +40,12 @@ export default function CalendarConseiller() {
         setErrorMessage(data.message || "Loading to all RDV failed !");
         setSuccessMessage("");
       }
-      }catch(parseError){
-        console.error("error parsing.json", parseError)
-      }
     } catch (err) {
-      setErrorMessage("Server error :"+ err.message);
+      console.error("Error :", err)
+      setErrorMessage("Server connection error");
       setSuccessMessage("");
     };
-  };
+  };      
 
   useEffect(() => {
     if(token){
@@ -59,7 +53,8 @@ export default function CalendarConseiller() {
     }else{
       navigate("/login");
     }}, [navigate]);
-
+  
+  //fonctions qui formatent les dates et heures  
   function formatDateTimeFR(date) {
     return new Intl.DateTimeFormat("fr-FR", {
       weekday: "long",
@@ -78,7 +73,8 @@ export default function CalendarConseiller() {
     }).format(date);
   };
 
-
+  //fonction qui gère le click sur un rdv et ouvre 
+  // une alerte avec les infos du rdv
   async function handleEventClick (info) {
     const event = info.event;
     alert(`Rendez-vous le ${formatDateTimeFR(event.start)} et jusqu'à ${formatTimeFR(event.end)} avec le client : ${event.extendedProps.client_firstname} ${event.extendedProps.client_name}`);
@@ -87,14 +83,16 @@ export default function CalendarConseiller() {
   return (
     <>
       <FullCalendar
-        height={1500}
-        defaultTimedEventDuration={'00:30'}
         //type de plugins
         plugins={[ dayGridPlugin,listPlugin,timeGridPlugin,interactionPlugin ]}
         initialView="timeGridWeek"
         weekends={true}
-        //duration={00:30}
-        //evenements enregistrés
+        aspectRatio={1.6}
+        selectMirror={false}
+        eventMaxStack={1}
+        //Maintenant
+        nowIndicator={true}
+        // affichage et fonction sur les rdv
         events={[...rdvs]}
         eventClick={handleEventClick}
         //elements presents sur la bar de navigation
@@ -114,33 +112,21 @@ export default function CalendarConseiller() {
         }}
         allDayText='Journée pleine'
         noEventsContent="Aucun événement à afficher"
-        //modifier l'evenement
+        //interdiction d'interaction sur le calendrier
         editable={false}
         eventStartEditable={false}
         eventDurationEditable={false}
         selectable={false}
         eventOverlap={false}
         selectOverlap={false}
-        // reserve 
-        //forceEventDuration={true}
-        selectMirror={false}
-        //nombre maximal d'events par jour 
-        dayMaxEvents={true}
         //interdit la reservation allday
         allDaySlot={false}
-        //heure disponibles aux RDVs
+        //horaires et créneaux disponibles aux RDVs
         slotMinTime={heureDeb}
         slotMaxTime={heureFin}
         slotDuration="00:30:00"
         snapDuration="00:30:00"
-        //1event par 1
-        eventMaxStack={1}
-        //Maintenant
-        nowIndicator={true}
       />
     </>
-  )
-}
-
-
-
+  );
+};

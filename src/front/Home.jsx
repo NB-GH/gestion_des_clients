@@ -9,6 +9,7 @@ export default function Home() {
     })
     const navigate = useNavigate();
     return(
+        // page d'accueil du site : choix connexion ou création de compte 
         <>
             <Header />
                 <main>

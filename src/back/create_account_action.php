@@ -8,6 +8,7 @@ require_once __DIR__ . '/vendor/autoload.php';
 
 use Dotenv\Dotenv;
 
+//utilisation de variables d'environnement
 $dotenv = Dotenv::createImmutable(__DIR__);
 $dotenv->load();
 
@@ -22,6 +23,7 @@ if ($_SERVER['REQUEST_METHOD']==='OPTIONS'){
     http_response_code(200);
     exit;
 }
+//test sur les données reçues
 $input = file_get_contents("php://input");
 $data = json_decode($input, true);
 if (
@@ -36,6 +38,8 @@ if (
     exit;
 }
 $pwd = password_hash($data['pwd'], PASSWORD_BCRYPT);
+
+//verification si le compte existe déjà
 $stmt = mysqli_prepare($conn, "SELECT * FROM clients WHERE client_email = ?");
 mysqli_stmt_bind_param($stmt, "s", $data['email']);
 mysqli_stmt_execute($stmt);
@@ -56,8 +60,7 @@ if (mysqli_num_rows($checkClient) > 0) {
     };
 };
 
-/* recevoir les noms du conseiller tester leur validité et creeer une variable pour stocker l'id conseiller qui sera envoyer a insert dans le createaccount */
-
+//test sur les nom et prénom du conseiller correspondant
 $stmt = mysqli_prepare($conn, "SELECT conseiller_id FROM conseillers WHERE conseiller_firstname = ? AND conseiller_name = ?");
 mysqli_stmt_bind_param($stmt, "ss", $data['conseillerFirstname'], $data['conseillerName']);
 mysqli_stmt_execute($stmt);
@@ -68,6 +71,8 @@ if (!$conseillerId) {
     echo json_encode(["status"=>"error", "message"=>"Invalid conseiller firstname or name!"]);
     exit;
 };
+
+//création du compte
 $stmt = mysqli_prepare($conn, "INSERT INTO clients (client_firstname, client_name, client_email, client_pwd, conseiller_id) VALUES (?,?,?,?,?)");
 mysqli_stmt_bind_param($stmt, "ssssi", $data['firstname'], $data['name'], $data['email'], $pwd, $conseillerId);
 $addClient = mysqli_stmt_execute($stmt);

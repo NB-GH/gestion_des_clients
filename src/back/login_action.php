@@ -11,6 +11,7 @@ require_once __DIR__ . '/vendor/autoload.php';
 use Dotenv\Dotenv;
 use Firebase\JWT\JWT;
 
+//utilisation de variables d'environnement
 $dotenv = Dotenv::createImmutable(__DIR__);
 $dotenv->load();
 
@@ -33,6 +34,8 @@ if ($_SERVER['REQUEST_METHOD']==='OPTIONS'){
     http_response_code(200);
     exit;
 }
+
+//test sur les données reçues
 $input = file_get_contents("php://input");
 $data = json_decode($input, true);
 if (
@@ -43,6 +46,8 @@ if (
     exit;
 };
 
+//verification dans les comptes conseillers et clients
+//pour les mail et mot de passe reçus
 $stmt = mysqli_prepare($conn, "SELECT conseiller_id, conseiller_firstname, conseiller_pwd FROM conseillers WHERE conseiller_email = ? LIMIT 1");
 mysqli_stmt_bind_param($stmt, "s", $data['email']);
 mysqli_stmt_execute($stmt);
@@ -74,6 +79,7 @@ if (mysqli_num_rows($resultConseiller)>0) {
     };
 };
 
+//création du token
 $payload = [
     "iss" => "http://localhost",
     "aud" => "http://localhost",

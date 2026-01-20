@@ -10,6 +10,7 @@ use Dotenv\Dotenv;
 use Firebase\JWT\JWT;
 use Firebase\JWT\Key;
 
+//utilisation de variables d'environnement
 $dotenv = Dotenv::createImmutable(__DIR__);
 $dotenv->load();
 
@@ -33,6 +34,7 @@ if ($_SERVER['REQUEST_METHOD']==='OPTIONS'){
     exit;
 }
 
+//test sur le token envoyé et extraction de l'id du conseiller
 $headers = getallheaders();
 if(!isset($headers['Authorization'])){
     echo json_encode(['status'=>'error', 'message'=>'Authorization absent']);
@@ -51,13 +53,13 @@ try {
 }
 $conseillerId = $decoded->user->conseiller_id;
 
+//récupération de tous les rdv
 $stmt = mysqli_prepare($conn, "SELECT r.id, r.start, r.end, r.conseiller_id, c.client_firstname, c.client_name FROM rdvs r INNER JOIN clients c ON r.client_id = c.client_id WHERE r.conseiller_id = ?");
 mysqli_stmt_bind_param($stmt, "i", $conseillerId);
 mysqli_stmt_execute($stmt);
 $resultAllRdvs = mysqli_stmt_get_result($stmt);
 mysqli_stmt_close($stmt);
 $allRdvs = mysqli_fetch_all($resultAllRdvs, MYSQLI_ASSOC);
-
 if ($allRdvs) {
     echo json_encode(["status"=>"success", "message"=>"Loading all RDVs successful", "allRdvs"=>$allRdvs]);
 } else {

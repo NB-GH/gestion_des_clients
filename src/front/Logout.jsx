@@ -8,6 +8,7 @@ export default function Logout ({user, setUser}) {
     navigate("/login");        
     };
     return (
+        // bouton pour se déconnecter et supprimer le token
         <button id="btn-dec" onClick={handleSubmit}>Je me déconnecte</button>
     );
 };

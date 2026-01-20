@@ -10,6 +10,7 @@ use Dotenv\Dotenv;
 use Firebase\JWT\JWT;
 use Firebase\JWT\Key;
 
+//utilisation de variables d'environnement
 $dotenv = Dotenv::createImmutable(__DIR__);
 $dotenv->load();
 
@@ -32,9 +33,10 @@ if ($_SERVER['REQUEST_METHOD']==='OPTIONS'){
     http_response_code(200);
     exit;
 }
+
+//test sur les données reçues
 $input = file_get_contents("php://input");
 $data = json_decode($input, true);
-
 if (
     !isset($data['id'])||
     !isset($data['start'])||
@@ -44,6 +46,7 @@ if (
     exit;
 }
 
+//test sur le token envoyé et extraction de l'id du client
 $headers = getallheaders();
 if(!isset($headers['Authorization'])){
     echo json_encode(['status'=>'error', 'message'=>'Authorization absent']);
@@ -61,9 +64,10 @@ try {
     exit;
 }
 $clientId = $decoded->user->client_id;
-
 $startTimestamp = strtotime($data['start']);
 $endTimestamp = strtotime($data['end']);
+
+//mise à jour du rdv
 $stmt = mysqli_prepare($conn, "UPDATE rdvs SET start=FROM_UNIXTIME(?), end=FROM_UNIXTIME(?) WHERE id = ?");
 mysqli_stmt_bind_param($stmt, "iii", $startTimestamp, $endTimestamp, $data['id']);
 $changeRdv = mysqli_stmt_execute($stmt);

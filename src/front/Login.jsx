@@ -16,6 +16,8 @@ export default function Login() {
     const [successMessage, setSuccessMessage] = useState("");
     const navigate = useNavigate();
 
+    // fonction qui gère la requête API vers login_action.php
+    // pour se connecter à son compte et créer un token
     const handleSubmit = async (e) => {
         e.preventDefault();
         const {email, pwd} = formData;
@@ -25,24 +27,16 @@ export default function Login() {
         };
         try{
             const apiPath = import.meta.env.VITE_API_ROOT;
-            console.log(apiPath);
-            console.log(import.meta.env)
             const response = await fetch(
                 `${apiPath}/login_action.php`,{
                     method: 'POST',
                     headers: {'Content-Type': 'application/json'},
                     body: JSON.stringify({email, pwd})
                 });
-            const text = await response.text();
-            console.log("Réponse brute login:", text);
-        
-            try {
-            const data = JSON.parse(text);
-            console.log("Login response parsed:", data);
-            console.log("Server response:", data);
+            const data = await response.json();
             if (data.status === "success") {
                 localStorage.setItem("token", data.token);
-                setSuccessMessage(data.message);
+                setSuccessMessage(data.message|| "Logged succeed !");
                 setErrorMessage("");
                 setFormData({
                     email: "",
@@ -54,15 +48,15 @@ export default function Login() {
                 setErrorMessage(data.message || "Logged failed !");
                 setSuccessMessage("");
             }
-            }catch(parseError){
-                console.error("error parsing.json", parseError)
-            }
         } catch (err) {
-            setErrorMessage("Server error :"+ err.message);
+            console.error("Error :", err)
+            setErrorMessage("Server connection error");
             setSuccessMessage("");
-        }
+        };
     };      
     return(
+        // connexion au compte avec l'adresse mail et 
+        // le mot de passe, accès privé vers Dashboard.jsx
         <>
             <Header />
             <main>
