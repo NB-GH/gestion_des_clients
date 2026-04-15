@@ -2,7 +2,7 @@
 //page de connexion à la BDD, 
 // pointée dans tous les appels à la BDD
 
-error_reporting(E_ALL);
+error_reporting(0);
 ini_set('display_errors', 1);
 
 $host = $_ENV['DATABASE_HOST'];

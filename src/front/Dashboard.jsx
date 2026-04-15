@@ -41,11 +41,11 @@ export default function Dashboard () {
                 <h1>Votre tableau de bord</h1>
                 {user.client_id && <><div>
                     Bonjour {user.client_firstname},<br/>
-                    Cette interface vous permettra de gérer vos rendez-vous avec votre conseiller commercial {user.conseiller_firstname } {user.conseiller_name}. <br/>
+                    Cette interface vous permettra de gérer vos rendez-vous avec votre conseiller informatique {user.conseiller_firstname } {user.conseiller_name}. <br/>
                     Pour <strong>réserver</strong> un rendez-vous, <strong>cliquez</strong> sur la demi-heure qui vous convient et confirmez <strong>la réservation</strong>. <br/>
                     Pour <strong>annuler</strong> un rendez-vous, <strong>cliquez</strong> sur le rendez-vous et confirmez <strong>l&apos;annulation</strong>. <br/>
                     Pour <strong>décaler</strong> un rendez-vous, <strong>déplacez</strong> le rendez-vous sur la demi-heure qui vous convient et confirmez <strong>la modification</strong>. <br/>
-                    <small>Aucune action n'est possible ni sur un rendez-vous passé, ni dans les 48 heures qui précedent un rendez-vous.</small>
+                    <small>Aucune action n&apos;est possible ni sur un rendez-vous passé, ni dans les 48 heures qui précedent un rendez-vous.</small>
                 </div>
                 <PrivateRoute><CalendarClient/></PrivateRoute></>}
                 {user.conseiller_id && <><div>

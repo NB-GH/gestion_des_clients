@@ -14,8 +14,8 @@ export default function CalendarClient() {
   const navigate = useNavigate();
   const token = localStorage.getItem("token");
 
-  const [errorMessage, setErrorMessage] = useState("");
-  const [successMessage, setSuccessMessage] = useState("");
+  const [, setErrorMessage] = useState("");
+  const [, setSuccessMessage] = useState("");
 
   // fonction qui gère la requête API vers load_rdv_action.php
   // pour charger tous les rdv du client connecté 
@@ -122,7 +122,7 @@ export default function CalendarClient() {
     if (event.start.getTime() < maintenant){
       return;
     }else if (event.start.getTime() < deuxJours){
-      alert('L\'annulation d\'un rendez-vous dans les 48 heures n\'est pas possible. Veuillez contacter directement votre conseiller commercial.');
+      alert('L\'annulation d\'un rendez-vous dans les 48 heures n\'est pas possible. Veuillez contacter directement votre conseiller informatique.');
       return;
     };
 
@@ -153,7 +153,7 @@ export default function CalendarClient() {
       info.revert();
       return;
     }else if (oldEvent.start.getTime() < deuxJours) {
-      alert('La modification d\'un rendez-vous dans les 48 heures n\'est pas possible. Veuillez contacter directement votre conseiller commercial.');
+      alert('La modification d\'un rendez-vous dans les 48 heures n\'est pas possible. Veuillez contacter directement votre conseiller informatique.');
       info.revert();
       return;
     }else if (newEvent.start.getTime() < deuxJours) {

@@ -13,8 +13,8 @@ export default function CalendarConseiller() {
   const navigate = useNavigate();
   const token = localStorage.getItem("token");
 
-  const [errorMessage, setErrorMessage] = useState("");
-  const [successMessage, setSuccessMessage] = useState("");
+  const [, setErrorMessage] = useState("");
+  const [, setSuccessMessage] = useState("");
 
   // fonction qui gère la requête API vers load_all_rdv_action.php
   // pour charger tous les rdv du conseiller connecté 

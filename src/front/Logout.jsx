@@ -1,6 +1,6 @@
 import { useNavigate } from "react-router";
 
-export default function Logout ({user, setUser}) {
+export default function Logout ({setUser}) {
     const navigate = useNavigate();
     const handleSubmit = () => {
     localStorage.removeItem("token");

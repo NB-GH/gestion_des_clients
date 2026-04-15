@@ -72,12 +72,12 @@ export default function CreateAccount() {
                 <div>
                     Nous sommes heureux de vous accueillir parmi nous<br/>
                     Merci de créez votre compte. <br/>
-                    Il vous permettra d&apos;accéder à votre calendrier de rendez-vous avec votre conseiller commercial.
+                    Il vous permettra d&apos;accéder à votre calendrier de rendez-vous avec votre conseiller informatique.
                     Vous pourrez aussi réserver, modifier ou annuler un rendez-vous avec lui.
                 </div>
                 <section className="bulle">
                     <div>
-                        Nous avons besoin de votre prénom et de votre nom, ainsi que de ceux de votre conseiller commercial, qui vous ont été communiqués en agence.
+                        Nous avons besoin de votre prénom et de votre nom, ainsi que de ceux de votre conseiller informatique, qui vous ont été communiqués en agence.
                         Pour vous connecter, vous aurez besoin d&apos;une adresse mail et d&apos;un mot de passe.
                     </div>
                     <form onSubmit={handleSubmit} method="post">
