@@ -20,7 +20,8 @@ SET time_zone = "+00:00";
 --
 -- Base de données : `gestion_des_clients`
 --
-
+CREATE DATABASE IF NOT EXISTS `gestion_des_clients`;
+USE `gestion_des_clients`;
 -- --------------------------------------------------------
 
 --
