@@ -1,3 +1,17 @@
+# Présentation de mon projet
+Intitulé de la réalisation professionnelle
+Gestion des clients et de leurs rendez-vous.
+
+Il s'agit d’un outil de gestion pour que les clients puissent réserver des rendez-vous avec leur conseiller informatique dédié. Le client peut aussi les annuler ou les déplacer à un autre moment.
+
+Modalités d’accès aux productions et à leur documentation
+Le site sera déployé. 
+Vous pouvez créer votre compte client en renseignant le prénom et le nom (respectivement) de votre conseillère
+attitrée : miss conseil
+Si vous souhaitez vous connecter à l’un des comptes des conseillers, il faut entrer cet ID :
+miss.conseil@example.com
+et ce mot de passe : prete
+
 # React + Vite
 
 This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
