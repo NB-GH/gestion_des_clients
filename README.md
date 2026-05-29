@@ -4,14 +4,14 @@ Il s'agit d’un outil de gestion pour que les clients puissent réserver des re
 
 # Stack technique
 
-Frontend : React 19 + Vite 7 [(ici)](./src/front/)
-Routing : React Router v7 
-Calendrier : FullCalendar 6
-Style : CSS [(ici)](./src/front/style.css)
-Authentification : JWT
-Backend : PHP (API fetch) [(ici)](./src/back/)
-Base de données : MySQL (via XAMPP) [(ici)](./src/back/gestion_des_clients.sql)
-Modélisation de la BDD : MySQLWorkBench [(ici)](./src/back/gestion_des_clients.mwb)
+- Frontend : React 19 + Vite 7 [(ici)](./src/front/)
+- Routing : React Router v7 
+- Calendrier : FullCalendar 6
+- Style : CSS [(ici)](./src/front/style.css)
+- Authentification : JWT
+- Backend : PHP (API fetch) [(ici)](./src/back/)
+- Base de données : MySQL (via XAMPP) [(ici)](./src/back/gestion_des_clients.sql)
+- Modélisation de la BDD : MySQLWorkBench [(ici)](./src/back/gestion_des_clients.mwb)
 
 # Modalités d’accès aux productions et à leur documentation
 Le site sera déployé. 
