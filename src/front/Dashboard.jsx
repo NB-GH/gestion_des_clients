@@ -7,6 +7,7 @@ import { useNavigate } from "react-router";
 import Logout from "./Logout";
 import { jwtDecode } from "jwt-decode";
 import CalendarConseiller from "./CalendarConseiller";
+import Services from "./Services";
 
 export default function Dashboard () {
     useEffect(() => {
@@ -47,7 +48,8 @@ export default function Dashboard () {
                     Pour <strong>décaler</strong> un rendez-vous, <strong>déplacez</strong> le rendez-vous sur la demi-heure qui vous convient et confirmez <strong>la modification</strong>. <br/>
                     <small>Aucune action n&apos;est possible ni sur un rendez-vous passé, ni dans les 48 heures qui précedent un rendez-vous.</small>
                 </div>
-                <PrivateRoute><CalendarClient/></PrivateRoute></>}
+                <PrivateRoute><CalendarClient/></PrivateRoute>
+                <PrivateRoute><Services/></PrivateRoute></>}
                 {user.conseiller_id && <><div>
                     Bonjour {user.conseiller_firstname},<br/>
                     Cette interface vous permettra de suivre les rendez-vous que vos clients ont réservé. <br/>

@@ -1,0 +1,16 @@
+1 ) 
+1. il faut enlever de clients les conseiller_id
+2. il faut appliquer bloc 1 de table_services.sql
+3.a il faut ajouter une combobox de choix des services proposees par API services
+3.b il faut ajouter un input service concerné
+4. il faut ajouter a la creation de compte ce choix
+5. il faut recuperer dans l'API create_account_action cette donnée.
+
+Supprimer tout ca !
+
+2 )
+1. il faut appliquer bloc 2 de table_services.sql
+2. il faut ajouter une checkbox de choix des services proposees par API services depuis table_services <select><input>
+3. il faut recuperer les services choisis en onChange ou handleSubmit
+4. il faut recuperer cette donnée par API add_service_account.php et R U D aussi
+5. il faut gerer l'affichage de ces services en bas de dashboad
