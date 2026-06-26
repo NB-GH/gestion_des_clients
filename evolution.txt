@@ -1,3 +1,26 @@
+Réalisation professionnelle n° 1
+
+Exemple de questions du plus simple au plus complexe:
+
+1)  Rajouter dans l'entité client un attribut sur le type de service. (Développement, architecture, réseau)
+Modifier le code pour la gestion de l'affichage et de la saisie de cet attribut.
+
+2)  Modifier la relation Client/Service en permettant à un Client d'être concerné par plusieurs services.
+	- Proposer une solution qui permette la saisie de services correctement répertoriés de manière exclusive.
+(création d'une entité Service avec son CRUD et mise en relation 1-N avec la table client)
+
+3)  Permettre la prise en charge des RDV par différents conseillers gérant les services demandés.
+	- Attribuer plusieurs nature de services et/ou plusieurs conseillers par type de service.
+(Mettre en place la relation entre entité Conseillers et Services.
+Répercuter la prise en compte sur l'entité RDV et la gestion sur le front)
+
+4) Etablir un affichage statistique catégorisant les clients et leurs types de RDV.
+    Etablir un bilan des RDV par nature et par période (mois) des conseillers.
+
+
+
+Réponse :
+
 1 ) 
 1. il faut enlever de clients les conseiller_id
 2. il faut appliquer bloc 1 de table_services.sql
@@ -14,3 +37,8 @@ Supprimer tout ca !
 3. il faut recuperer les services choisis en onChange ou handleSubmit
 4. il faut recuperer cette donnée par API add_service_account.php et R U D aussi
 5. il faut gerer l'affichage de ces services en bas de dashboad
+
+
+
+NOTE : 
+Il manque encore des éléments dans le code de Services.jsx
