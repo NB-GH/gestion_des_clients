@@ -35,6 +35,13 @@ Le conseiller peut voir les rendez-vous qu’il a avec ses clients s’afficher.
 Le client peut réserver un rendez-vous en cliquant sur l’horaire qui l’intéresse. Il peut modifier un rendez-vous en le déplaçant sur l’horaire qui lui convient mieux. Il peut supprimer le rendez-vous en cliquant sur le rendezvous. Toutes ces actions sont confirmées à partir d’une fenêtre d’alerte et elles ne peuvent être réalisées dans les 48h précédants le rendez-vous.
 Enfin, le code frontend a été testé et corrigé grâce à la libraire esLint.
 
+# Les branches du dépôt
+
+La branche **main** est la branche principale du projet. 
+La branche **modale** est une branche ancienne de ce projet. Elle permet un affichage d'une alerte lors des actions sur la plateforme.  
+La branche **assoc** est une branche très proche de main. La seule différence est la logique de l'association entre le client et son conseiller. Elle n'est pas integrer à la table clients (comme dans la branhe main), mais elle consiste en une association classique dans une table à part entière conseiller_du_client. 
+La branche **services** permet aux clients (ou aux conseillers) de spécifier les services spécifiques dont ils ont besoin (ou qu'ils proposent) et de gérer la liaison entre le client et son conseiller en fonction de ces services.
+
 # Lancement du projet (en local)
 
 ## Prérequis à installer
