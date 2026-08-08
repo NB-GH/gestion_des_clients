@@ -73,13 +73,27 @@ if (!$conseillerId) {
 };
 
 //création du compte
-$stmt = mysqli_prepare($conn, "INSERT INTO clients (client_firstname, client_name, client_email, client_pwd, conseiller_id) VALUES (?,?,?,?,?)");
-mysqli_stmt_bind_param($stmt, "ssssi", $data['firstname'], $data['name'], $data['email'], $pwd, $conseillerId);
-$addClient = mysqli_stmt_execute($stmt);
-mysqli_stmt_close($stmt);
-if ($addClient) {
+mysqli_begin_transaction($conn);
+try {
+    $stmtClients = mysqli_prepare($conn, "INSERT INTO clients (client_firstname, client_name, client_email, client_pwd) VALUES (?,?,?,?)");
+    mysqli_stmt_bind_param($stmtClients, "ssss", $data['firstname'], $data['name'], $data['email'], $pwd);
+    if (!mysqli_stmt_execute($stmtClients)) {
+        throw new Exception(mysqli_stmt_error($stmtClients));
+    }
+    $clientId = mysqli_insert_id($conn);
+    mysqli_stmt_close($stmtClients);
+    $stmtAssoc = mysqli_prepare($conn, "INSERT into conseiller_du_client (client_id, conseiller_id) VALUES (?,?)");
+    mysqli_stmt_bind_param($stmtAssoc, "ii", $clientId, $conseillerId);
+    if (!mysqli_stmt_execute($stmtAssoc)){
+        throw new Exception(mysqli_stmt_error($stmtAssoc));
+    }
+    mysqli_stmt_close($stmtAssoc);
+    mysqli_commit($conn);
     echo json_encode(["status"=>"success", "message"=>"Created account successful"]);
-} else {
-    echo json_encode(["status"=>"error", "message"=>mysqli_error($conn)]);
+} catch(Exception $e) {
+    mysqli_rollback($conn);
+    echo json_encode(["status"=>"error", "message"=>$e->getMessage()]);
 };
+
+// il me reste à modifier toutes les requetes SQL de login, et des rdvs
 ?>
